@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Summarizer</title>
+    <style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body{
+    background: linear-gradient(135deg, #5b21b6, #fbfbfc);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:30px;
+}
+
+.container{
+    width:100%;
+    max-width:900px;
+    background:#ffffff;
+    padding:35px;
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.1);
+}
+
+h1{
+    text-align:center;
+    color:#5b21b6;
+    margin-bottom:10px;
+    font-size:2rem;
+}
+
+.subtitle{
+    text-align:center;
+    color:#6b7280;
+    margin-bottom:25px;
+}
+
+textarea{
+    width:100%;
+    min-height:220px;
+    border:1px solid #d8b4fe;
+    border-radius:12px;
+    padding:15px;
+    font-size:15px;
+    resize:vertical;
+    outline:none;
+    transition:0.3s;
+}
+
+textarea:focus{
+    border-color:#7c3aed;
+    box-shadow:0 0 10px rgba(124,58,237,0.2);
+}
+
+button{
+    width:100%;
+    margin-top:18px;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:#7c3aed;
+    color:white;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s;
+}
+button{
+    transition: all 0.3s ease;
+}
+
+button:hover{
+    background:#43287e;
+}
+
+#summary-output{
+    margin-top:25px;
+    padding:18px;
+    background:#6c588d;
+    border-radius:10px;
+    text-align:center;
+}
+
+#summary-heading{
+    color:#f1f0f3;
+    margin-bottom:10px;
+    text-align:center;
+}
+
+#summary-content{
+    color:#f1ecf1;
+    line-height:1.6;
+    text-align:center;
+
+}
+
+.footer{
+    text-align:center;
+    margin-top:20px;
+    color:#850fa3;
+    font-size:13px;
+}
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Text Summarizer</h1>
+        <h3>using Hugging Face Transformer</h3>
+        <p>Write or paste your text here and click the summarize button to generate a summary.</p>
+
+        <form id="summarization-form">
+            <textarea id="dialogue-input" placeholder="Enter your text here..." required></textarea>
+            <button type="submit">Summarize</button>
+        </form>
+
+    <div id="summary-output">
+        <h3 id="summary-heading">Content Summary</h3>
+        <p id="summary-content"></p>
+    </div>
+    </div>
+    <script>
+        document.getElementById('summarization-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const dialogueInput = document.getElementById('dialogue-input');
+            const summaryText = document.getElementById('summary-content');
+            const submitButton = e.target.querySelector('button');
+
+            const dialogue = dialogueInput.value.trim();
+
+            if (!dialogue) return;
+
+            // Show processing message and disable button
+            summaryText.innerText = "Processing...";
+            submitButton.disabled = true;
+
+            try {
+                // Send dialogue to backend
+                const response = await fetch("/summarize/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ dialogue }),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                summaryText.innerText = data.summary || "No summary returned.";
+
+            } catch (err) {
+
+                summaryText.innerText = `Error: ${err.message}`;
+
+            } finally {
+
+                submitButton.disabled = false;
+
+            }
+        });    
+    </script>
+
+
+</body>
+</html>

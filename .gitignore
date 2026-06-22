@@ -1,0 +1,4 @@
+saved_summary_model/model.safetensors
+saved_summary_model/__pycache__/
+*.safetensors
+__pycache__/
